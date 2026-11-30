@@ -1,0 +1,51 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase('/home/arielypaim/Documentos/Ariely/Projetos_UCSAL/Evolucao-de-Software/.hypothesis/examples')
+rootdir: /home/arielypaim/Documentos/Ariely/Projetos_UCSAL/Evolucao-de-Software
+plugins: hypothesis-4.24.4, cov-7.1.0
+collected 165 items
+
+commonmark/tests/test_close_bracket.py .......................           [ 13%]
+commonmark/tests/test_normalize_reference.py ..........                  [ 20%]
+commonmark/tests/test_parse_inline.py ................................   [ 39%]
+commonmark/tests/test_process_emphasis.py ..........................     [ 55%]
+commonmark/tests/test_scan_delims.py ........................            [ 69%]
+tests/characterization/test_characterization.py ........................ [ 84%]
+..........................                                               [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.3-final-0 ________________
+
+Name                                           Stmts   Miss  Cover   Missing
+----------------------------------------------------------------------------
+commonmark/__init__.py                             6      0   100%
+commonmark/blocks/__init__.py                      3      0   100%
+commonmark/blocks/block_types.py                 173     18    90%   13, 17, 21, 29, 61-62, 81, 103, 138, 155, 178-179, 184-187, 208, 218, 230
+commonmark/blocks/lists.py                        57      8    86%   57, 62-66, 75, 89
+commonmark/blocks/parser.py                      233     17    93%   38-41, 106-107, 110-121, 159
+commonmark/blocks/starts.py                      109      5    95%   116-120, 132
+commonmark/blocks/utils.py                        33      0   100%
+commonmark/cmark.py                               33     33     0%   2-53
+commonmark/common.py                              72     23    68%   8-9, 16-20, 54, 71-89, 106
+commonmark/dump.py                                98     50    49%   59, 64-65, 70-71, 76-77, 82-88, 93-103, 108-122, 127-135, 148-160, 169, 174, 179, 184, 189, 194, 244-250
+commonmark/entitytrans.py                         33     33     0%   7-2353
+commonmark/inlines.py                            526     38    93%   15-19, 93-110, 274, 283, 290-292, 306-307, 407, 775, 847, 863, 897-898, 913-923, 926-927, 932-933
+commonmark/main.py                                20      6    70%   31, 37-41
+commonmark/node.py                               135     32    76%   67-68, 98, 101-102, 105-114, 117, 131-139, 168-176
+commonmark/normalize_reference.py                 99     45    55%   22-29, 118-120, 133-180
+commonmark/render/__init__.py                      0      0   100%
+commonmark/render/html.py                        159     18    89%   17, 38, 82, 188, 195, 201-204, 207-212, 222-224
+commonmark/render/renderer.py                     21      1    95%   43
+commonmark/render/rst.py                          95     73    23%   25-26, 29-36, 39, 42-48, 53, 56, 59-60, 63, 66, 69, 72-75, 78-81, 84-92, 95-97, 100-115, 118-119, 122-129, 132-135, 138-161
+commonmark/tests/__init__.py                       0      0   100%
+commonmark/tests/rst_tests.py                     67     67     0%   1-190
+commonmark/tests/run_spec_tests.py               141    141     0%   3-242
+commonmark/tests/test_close_bracket.py            66      1    98%   134
+commonmark/tests/test_normalize_reference.py      26      0   100%
+commonmark/tests/test_parse_inline.py             88      1    99%   158
+commonmark/tests/test_process_emphasis.py         86      1    99%   153
+commonmark/tests/test_scan_delims.py             100      1    99%   157
+commonmark/tests/unit_tests.py                   166    166     0%   1-240
+----------------------------------------------------------------------------
+TOTAL                                           2645    778    71%
+============================= 165 passed in 1.01s ==============================

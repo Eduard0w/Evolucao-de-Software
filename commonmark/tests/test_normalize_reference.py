@@ -44,3 +44,22 @@ def test_normalize_reference_repeated_and_special_chars():
     assert normalize_reference('[A & B | *C*]') == 'a & b | *c*'
     assert normalize_reference('[&amp; &#39; "test"]') == '&amp; &#39; "test"'
     assert len(XLAT) > 0
+
+def test_commonmark_reference_definitions_and_duplicates():
+    import commonmark
+
+    markdown = (
+        "[FOO   BAR]: /url-um \"Título 1\"\n"
+        "[foo\n  bar]: /url-dois \"Título 2\"\n\n"
+        "Referência repetida: [Foo Bar].\n\n"
+        "Acento e entidade: [Café &amp; Churros].\n\n"
+        "[café &amp; churros]: /cafe\n\n"
+        "Sem correspondência: [Nao Existe].\n"
+    )
+
+    html = commonmark.commonmark(markdown, format="html")
+
+    assert 'href="/url-um"' in html
+    assert 'href="/url-dois"' not in html
+    assert 'href="/cafe"' in html
+    assert "[Nao Existe]" in html
