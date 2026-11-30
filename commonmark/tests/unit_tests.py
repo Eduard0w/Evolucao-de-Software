@@ -233,7 +233,8 @@ class TestParser(unittest.TestCase):
         self.parser.blocks['paragraph'] = mock_block
 
         with self.assertRaises(ValueError):
-            self.parser.continue_open_blocks(self.parser.doc, True, "some line")
+            self.parser.continue_open_blocks(
+                self.parser.doc, True, "some line")
 
 
 if __name__ == '__main__':

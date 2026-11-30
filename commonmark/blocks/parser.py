@@ -242,7 +242,8 @@ class Parser(object):
         self.current_line = ln
 
         # Responsabilidade 3: Assosiar a nova linha com a antiga linha.
-        # Ou seja, verifica se a linha está associada ou não com o texto já estabelecido
+        # Ou seja, verifica se a linha está associada ou não com o texto
+        # já estabelecido
         # For each containing block, try to parse the associated line start.
         # Bail out on failure: container will point to the last matching block.
         # Set all_matched to false if not all containers match.
@@ -260,11 +261,12 @@ class Parser(object):
             self.blocks[container.t].accepts_lines
 
 
-        # Responsabilidade 4: caso não consiga associar a nova linha com a antiga,
-        # cria um novo nó
+        # Responsabilidade 4: caso não consiga associar a nova linha com a
+        # antiga, cria um novo nó
         # Unless last matched container is a code block, try new container
         # starts, adding children to the last matched container:
-        container, matched_leaf = self.find_block_start(matched_leaf, container, ln)
+        container, matched_leaf = self.find_block_start(
+            matched_leaf, container, ln)
 
         # Responsabilidade 5:
         # What remains at the offset is a text line. Add the text to the

@@ -67,7 +67,8 @@ def _parse_table(tbl):
     xlat = {}
     cur_i, cur_j = -1, 0
     for entry in tbl.split(';'):
-        fdt, streak, delta, stride, suffix_codes = _parse_table_entry(entry, xlat)
+        fdt, streak, delta, stride, suffix_codes = _parse_table_entry(
+            entry, xlat)
         cur_i += fdt + 1
         cur_j -= delta
         assert cur_j != 0
