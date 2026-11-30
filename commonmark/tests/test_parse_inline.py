@@ -20,7 +20,8 @@ from commonmark.render.html import HtmlRenderer
 def html(markdown, smart=False):
     if not smart:
         return commonmark.commonmark(markdown)
-    return HtmlRenderer().render(Parser(options={'smart': True}).parse(markdown))
+    return HtmlRenderer().render(
+        Parser(options={'smart': True}).parse(markdown))
 
 
 class TestTabelaDeDespacho(unittest.TestCase):

@@ -1,0 +1,53 @@
+name: Quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and quality tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install pytest ruff mypy radon xenon
+
+      - name: Lint (ruff check)
+        run: ruff check commonmark
+
+      - name: Format check (ruff format, informational)
+        run: >
+          ruff format --check commonmark
+          || echo "::warning::ruff format found unformatted files (legacy code, non-blocking)"
+
+      - name: Type check (mypy, gradual)
+        run: >
+          mypy commonmark/blocks/utils.py
+          commonmark/blocks/lists.py
+          commonmark/blocks/starts.py
+
+      - name: Unit tests (pytest)
+        run: pytest commonmark/tests/unit_tests.py
+
+      - name: CommonMark spec tests
+        run: python -m commonmark.tests.run_spec_tests
+
+      - name: Complexity report (radon, report only)
+        run: radon cc commonmark -s -a -e "commonmark/tests/*"
+
+      - name: Complexity gate (xenon)
+        run: >
+          xenon commonmark -e "commonmark/tests/*"
+          --max-absolute E --max-modules C --max-average A

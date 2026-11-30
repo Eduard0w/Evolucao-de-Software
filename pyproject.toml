@@ -50,3 +50,14 @@ cmark = "commonmark.cmark:main"
 
 [tool.setuptools.packages.find]
 include = ["commonmark", "commonmark.*"]
+
+[tool.ruff]
+line-length = 79
+extend-exclude = ["commonmark/entitytrans.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+
+[tool.mypy]
+ignore_missing_imports = true
+follow_imports = "silent"
