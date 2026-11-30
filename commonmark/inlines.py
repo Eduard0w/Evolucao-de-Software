@@ -216,6 +216,11 @@ def _apply_smart_quote(opener, closer):
     return closer['next']
 
 
+def _normalize_destination(raw):
+    """Unescape and percent-encode a link destination."""
+    return normalize_uri(unescape_string(raw))
+
+
 class InlineParser(object):
     """INLINE PARSER
 
@@ -575,43 +580,62 @@ class InlineParser(object):
         """
         Attempt to parse link destination, returning the string or
         None if no match.
+
+        Two forms are accepted: ``<...>`` (may contain spaces) and a bare
+        destination (no spaces, balanced parentheses).
         """
         res = self.match(reLinkDestinationBraces)
-        if res is None:
-            if self.peek() == '<':
-                return None
-            # TODO handrolled parser; res should be None or the string
-            savepos = self.pos
-            openparens = 0
-            while True:
-                c = self.peek()
-                if c is None:
-                    break
-                if c == '\\' and re.search(
-                        reEscapable, self.subject[self.pos+1:self.pos+2]):
-                    self.pos += 1
-                    if self.peek() is not None:
-                        self.pos += 1
-                elif c == '(':
-                    self.pos += 1
-                    openparens += 1
-                elif c == ')':
-                    if openparens < 1:
-                        break
-                    else:
-                        self.pos += 1
-                        openparens -= 1
-                elif re.search(reWhitespaceChar, c):
-                    break
-                else:
-                    self.pos += 1
-            if self.pos == savepos and c != ')':
-                return None
-            res = self.subject[savepos:self.pos]
-            return normalize_uri(unescape_string(res))
-        else:
+        if res is not None:
             # chop off surrounding <..>:
-            return normalize_uri(unescape_string(res[1:-1]))
+            return _normalize_destination(res[1:-1])
+        if self.peek() == '<':
+            # an unclosed '<' cannot start a bare destination
+            return None
+        return self._parse_bare_destination()
+
+    def _parse_bare_destination(self):
+        """Destination without angle brackets.
+
+        It ends at whitespace, at the end of the subject or at a ``)``
+        that closes no ``(`` opened inside it. Backslash escapes are kept
+        for ``unescape_string``. An empty destination is only valid when
+        followed directly by ``)``, as in ``[link]()``.
+        """
+        savepos = self.pos
+        depth = 0
+        c = self.peek()
+        while c is not None:
+            depth = self._advance_in_bare_destination(c, depth)
+            if depth is None:
+                break
+            c = self.peek()
+
+        if self.pos == savepos and c != ')':
+            return None
+        return _normalize_destination(self.subject[savepos:self.pos])
+
+    def _advance_in_bare_destination(self, c, depth):
+        """Consume one unit (char or escape) of a bare destination.
+
+        Returns the new parenthesis depth, or None when the destination
+        ends at ``c`` (which is then left unconsumed).
+        """
+        if c == '\\' and reEscapable.search(
+                self.subject[self.pos + 1:self.pos + 2]):
+            self.pos += 2
+            return depth
+        if c == '(':
+            self.pos += 1
+            return depth + 1
+        if c == ')':
+            if depth < 1:
+                return None
+            self.pos += 1
+            return depth - 1
+        if reWhitespaceChar.search(c):
+            return None
+        self.pos += 1
+        return depth
 
     def parseLinkLabel(self):
         """
@@ -915,6 +939,22 @@ class InlineParser(object):
             }
         return (self.pos - startpos)
 
+    # Characters with a dedicated parsing rule; anything else is plain text.
+    INLINE_HANDLERS = {
+        '\n': 'parseNewline',
+        '\\': 'parseBackslash',
+        '`': 'parseBackticks',
+        '*': '_parse_emphasis_delim',
+        '_': '_parse_emphasis_delim',
+        "'": '_parse_smart_quote',
+        '"': '_parse_smart_quote',
+        '[': 'parseOpenBracket',
+        '!': 'parseBang',
+        ']': 'parseCloseBracket',
+        '<': '_parse_less_than',
+        '&': 'parseEntity',
+    }
+
     def parseInline(self, block):
         """
         Parse the next inline element in subject, advancing subject
@@ -923,38 +963,27 @@ class InlineParser(object):
         On success, add the result to block's children and return True.
         On failure, return False.
         """
-        res = False
         c = self.peek()
         if c is None:
             return False
-        if c == '\n':
-            res = self.parseNewline(block)
-        elif c == '\\':
-            res = self.parseBackslash(block)
-        elif c == '`':
-            res = self.parseBackticks(block)
-        elif c == '*' or c == '_':
-            res = self.handleDelim(c, block)
-        elif c == "'" or c == '"':
-            res = self.options.get('smart') and self.handleDelim(c, block)
-        elif c == '[':
-            res = self.parseOpenBracket(block)
-        elif c == '!':
-            res = self.parseBang(block)
-        elif c == ']':
-            res = self.parseCloseBracket(block)
-        elif c == '<':
-            res = self.parseAutolink(block) or self.parseHtmlTag(block)
-        elif c == '&':
-            res = self.parseEntity(block)
-        else:
-            res = self.parseString(block)
 
-        if not res:
+        handler = getattr(self, self.INLINE_HANDLERS.get(c, 'parseString'))
+        if not handler(block):
+            # No rule matched here: keep the character as literal text.
             self.pos += 1
             block.append_child(text(c))
-
         return True
+
+    def _parse_emphasis_delim(self, block):
+        return self.handleDelim(self.peek(), block)
+
+    def _parse_smart_quote(self, block):
+        """Quotes are delimiters only with the ``smart`` option."""
+        return self.options.get('smart') and \
+            self.handleDelim(self.peek(), block)
+
+    def _parse_less_than(self, block):
+        return self.parseAutolink(block) or self.parseHtmlTag(block)
 
     def parseInlines(self, block):
         """
