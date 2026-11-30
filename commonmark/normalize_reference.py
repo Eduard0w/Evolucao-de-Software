@@ -29,34 +29,49 @@ if sys.version_info < (3,) and sys.maxunicode <= 0xffff:
         return _unichr(cdp)
 
 
+def _unpack_entry_params(info):
+    if len(info) == 2:
+        fdt, delta = info
+        return fdt, 0, delta, 1
+    if len(info) == 3:
+        fdt, streak, delta = info
+        return fdt, streak, delta, 1
+    if len(info) == 4:
+        return info
+    raise ValueError("Invalid table entry parameters: %r" % (info,))
+
+
+def _parse_table_entry(entry, xlat):
+    parts = entry.split(',')
+    raw_info = parts[0].split(':')
+    info = [int(x, 36) if x else 0 for x in raw_info]
+    suffix_codes = [int(x, 36) for x in parts[1:]]
+    assert not any(code in xlat for code in suffix_codes)
+    fdt, streak, delta, stride = _unpack_entry_params(info)
+    assert streak >= 0 and stride >= 1
+    return fdt, streak, delta, stride, suffix_codes
+
+
+def _populate_table_range(xlat, start, streak, stride, delta_j, suffix_codes):
+    suffix = ''.join(map(chr, suffix_codes))
+    i = start
+    last = start + streak
+    while i <= last:
+        assert i not in xlat and i + delta_j not in xlat
+        assert i not in suffix_codes
+        xlat[i] = chr(i + delta_j) + suffix
+        i += stride
+
+
 def _parse_table(tbl):
     xlat = {}
     cur_i, cur_j = -1, 0
     for entry in tbl.split(';'):
-        arr = entry.split(',')
-        info = [int(x, 36) if x else 0 for x in arr[0].split(':')]
-        arr = [int(x, 36) for x in arr[1:]]
-        assert not any(x in xlat for x in arr)
-        sfx = ''.join(map(chr, arr))
-        streak, stride = 0, 1
-        if len(info) == 2:
-            fdt, delta = info
-        elif len(info) == 3:
-            fdt, streak, delta = info
-        else:
-            fdt, streak, delta, stride = info
-        assert streak >= 0 and stride >= 1
+        fdt, streak, delta, stride, suffix_codes = _parse_table_entry(entry, xlat)
         cur_i += fdt + 1
         cur_j -= delta
         assert cur_j != 0
-        i = cur_i
-        last = cur_i + streak
-        while i <= last:
-            # uniqueness and idempotency
-            assert i not in xlat and i + cur_j not in xlat
-            assert i not in arr
-            xlat[i] = chr(i + cur_j) + sfx
-            i += stride
+        _populate_table_range(xlat, cur_i, streak, stride, cur_j, suffix_codes)
     return xlat
 
 
