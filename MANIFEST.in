@@ -8,7 +8,7 @@ include commonmark/blocks.py
 include commonmark/common.py
 include commonmark/dump.py
 include commonmark/entitytrans.py
-include commonmark/inlines.py
+recursive-include commonmark/inlines *.py
 include commonmark/main.py
 include commonmark/node.py
 include commonmark/render/__init__.py
