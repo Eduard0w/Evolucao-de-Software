@@ -3,7 +3,8 @@ from __future__ import unicode_literals
 
 import pytest
 
-from commonmark.normalize_reference import XLAT, _parse_table, normalize_reference
+from commonmark.normalize_reference import (
+    XLAT, _parse_table, normalize_reference)
 
 
 def test_parse_table_valid():
@@ -38,7 +39,8 @@ def test_parse_table_malformed(malformed):
 
 
 def test_normalize_reference_repeated_and_special_chars():
-    assert normalize_reference('[Foo   Bar]') == normalize_reference('[foo bar]')
+    assert normalize_reference('[Foo   Bar]') == \
+        normalize_reference('[foo bar]')
     assert normalize_reference('[\t\n  FOO\r\nBAR  ]') == 'foo bar'
     assert normalize_reference('[Straße]') == 'strasse'
     assert normalize_reference('[A & B | *C*]') == 'a & b | *c*'

@@ -133,6 +133,24 @@ tracing.
       -np         Only print section header, tick, or cross
       -s          Print percent of tests passed by category
 
+Verificações de qualidade
+-------------------------
+
+O workflow ``.github/workflows/quality.yml`` roda as verificações abaixo em
+todo pull request e em todo push na ``main``. Para rodá-las localmente:
+
+::
+
+    $ pip install -e .
+    $ pip install pytest ruff mypy radon xenon
+    $ ruff check commonmark
+    $ ruff format --check commonmark   # informativo, não bloqueia
+    $ mypy commonmark/blocks/utils.py commonmark/blocks/lists.py commonmark/blocks/starts.py
+    $ pytest commonmark/tests/unit_tests.py
+    $ python -m commonmark.tests.run_spec_tests
+    $ radon cc commonmark -s -a -e "commonmark/tests/*"
+    $ xenon commonmark -e "commonmark/tests/*" --max-absolute E --max-modules C --max-average A
+
 Authors
 -------
 
